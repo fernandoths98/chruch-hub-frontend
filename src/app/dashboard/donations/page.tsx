@@ -59,6 +59,7 @@ export default function DonationsPage() {
   });
   const [uploading, setUploading] = useState(false);
   const [documents, setDocuments] = useState<any[]>([]);
+  const [viewDoc, setViewDoc] = useState<any>(null);
 
   const fetchAll = async () => {
     setLoading(true);
@@ -457,10 +458,8 @@ export default function DonationsPage() {
                     })}
                   </div>
                 </div>
-                <a
-                  href={doc.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  onClick={() => setViewDoc(doc)}
                   style={{
                     padding: "0.5rem 1rem",
                     background: "#4F46E5",
@@ -468,10 +467,11 @@ export default function DonationsPage() {
                     borderRadius: "8px",
                     fontSize: "0.8125rem",
                     fontWeight: "600",
-                    textDecoration: "none",
+                    border: "none",
+                    cursor: "pointer",
                   }}>
-                  Buka
-                </a>
+                  Lihat
+                </button>
               </div>
             ))}
           </div>
@@ -691,6 +691,58 @@ export default function DonationsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {viewDoc && (
+        <div className="modal-overlay" onClick={() => setViewDoc(null)}>
+          <div
+            className="modal"
+            style={{
+              width: "90vw",
+              maxWidth: "900px",
+              height: "85vh",
+              padding: "1rem",
+            }}
+            onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "1rem",
+              }}>
+              <h3 style={{ fontWeight: "700", fontSize: "1rem" }}>
+                {viewDoc.fileType === "pdf" ? "📄" : "📊"} {viewDoc.fileName}
+              </h3>
+              <button
+                onClick={() => setViewDoc(null)}
+                style={{
+                  border: "none",
+                  background: "none",
+                  fontSize: "1.5rem",
+                  cursor: "pointer",
+                  color: "#64748B",
+                }}>
+                ✕
+              </button>
+            </div>
+            {viewDoc.fileType === "pdf" ? (
+              <iframe
+                src={viewDoc.fileUrl}
+                width="100%"
+                height="100%"
+                style={{ border: "none", borderRadius: "8px" }}
+              />
+            ) : (
+              <iframe
+                src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(viewDoc.fileUrl)}`}
+                width="100%"
+                height="100%"
+                style={{ border: "none", borderRadius: "8px" }}
+              />
+            )}
           </div>
         </div>
       )}
