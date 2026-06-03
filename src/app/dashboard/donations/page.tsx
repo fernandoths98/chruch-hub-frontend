@@ -58,10 +58,15 @@ export default function DonationsPage() {
     transactionDate: new Date().toISOString().slice(0, 10),
   });
   const [uploading, setUploading] = useState(false);
+  const [documents, setDocuments] = useState<any[]>([]);
 
   const fetchAll = async () => {
     setLoading(true);
     try {
+      const d2 = await fetch(`${API_URL}/donations/documents`, {
+        headers: authHeader(),
+      }).then((r) => r.json());
+      setDocuments(d2.data || []);
       const [d, s, m] = await Promise.all([
         fetch(`${API_URL}/donations`, { headers: authHeader() }).then((r) =>
           r.json(),
@@ -383,6 +388,94 @@ export default function DonationsPage() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Dokumen Upload */}
+      <div className="card" style={{ marginTop: "1.5rem" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "1rem",
+          }}>
+          <h3 style={{ fontWeight: "600", color: "#1E293B" }}>
+            📂 Dokumen Laporan
+          </h3>
+          <span style={{ fontSize: "0.8125rem", color: "#64748B" }}>
+            {documents.length} dokumen
+          </span>
+        </div>
+        {documents.length === 0 ? (
+          <p
+            style={{
+              color: "#94A3B8",
+              textAlign: "center",
+              padding: "1.5rem",
+            }}>
+            Belum ada dokumen diupload
+          </p>
+        ) : (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.75rem",
+            }}>
+            {documents.map((doc: any) => (
+              <div
+                key={doc.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "1rem",
+                  padding: "0.875rem",
+                  background: "#F8FAFC",
+                  borderRadius: "10px",
+                  border: "1px solid #E2E8F0",
+                }}>
+                <div style={{ fontSize: "2rem" }}>
+                  {doc.fileType === "pdf" ? "📄" : "📊"}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div
+                    style={{
+                      fontWeight: "600",
+                      color: "#1E293B",
+                      fontSize: "0.9375rem",
+                    }}>
+                    {doc.fileName}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "0.8125rem",
+                      color: "#64748B",
+                      marginTop: "0.25rem",
+                    }}>
+                    {new Date(doc.createdAt).toLocaleDateString("id-ID", {
+                      dateStyle: "long",
+                    })}
+                  </div>
+                </div>
+                <a
+                  href={doc.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    padding: "0.5rem 1rem",
+                    background: "#4F46E5",
+                    color: "#fff",
+                    borderRadius: "8px",
+                    fontSize: "0.8125rem",
+                    fontWeight: "600",
+                    textDecoration: "none",
+                  }}>
+                  Buka
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Modal */}
