@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState<'church' | 'profile' | 'password'>('church');
 
   const [church, setChurch] = useState<any>(null);
-  const [churchForm, setChurchForm] = useState({ name: '', email: '', phone: '', address: '', city: '', province: '', description: '' });
+  const [churchForm, setChurchForm] = useState({ name: '', email: '', phone: '', address: '', city: '', province: '', description: '', youtubeChannelId: '' });
 
   const [profileForm, setProfileForm] = useState({ fullName: '', phone: '' });
 
@@ -37,6 +37,7 @@ export default function SettingsPage() {
           phone: d.data?.phone || '', address: d.data?.address || '',
           city: d.data?.city || '', province: d.data?.province || '',
           description: d.data?.description || '',
+          youtubeChannelId: d.data?.youtubeChannelId || '',
         });
       });
     fetch(`${API_URL}/settings/profile`, { headers: authHeader() })
@@ -163,6 +164,11 @@ export default function SettingsPage() {
               <div style={{ gridColumn: 'span 2' }}>
                 <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '500', color: '#374151', marginBottom: '0.375rem' }}>Deskripsi</label>
                 <textarea className="input" rows={3} value={churchForm.description} onChange={e => setChurchForm({ ...churchForm, description: e.target.value })} />
+              </div>
+              <div style={{ gridColumn: 'span 2' }}>
+                <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '500', color: '#374151', marginBottom: '0.375rem' }}>🎬 YouTube Channel ID</label>
+                <input className="input" placeholder="Contoh: UCUgfjD_YVR3oPndbQ9M9N4w" value={churchForm.youtubeChannelId} onChange={e => setChurchForm({ ...churchForm, youtubeChannelId: e.target.value })} />
+                <p style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '0.375rem' }}>Dapatkan dari YouTube Studio → Settings → Channel → Advanced</p>
               </div>
             </div>
             <div style={{ marginTop: '1.25rem' }}>
