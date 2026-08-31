@@ -8,6 +8,8 @@ export const warna = {
   kuningTua: '#e8a317',
   merah: '#e23b34',
   merahTua: '#c22b25',
+  hijau: '#9bbf5a',
+  hijauTua: '#7fa244',
   teks: '#f4f7ff',
   teksGelap: '#3a2600',
   kartuBelakang: '#1c3068',

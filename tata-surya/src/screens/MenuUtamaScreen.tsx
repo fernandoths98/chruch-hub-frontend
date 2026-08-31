@@ -1,6 +1,8 @@
-import React, { useCallback } from 'react';
-import { Alert, BackHandler, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import DialogKeluar from '../components/DialogKeluar';
 import Layar from '../components/Layar';
 import Tombol from '../components/Tombol';
 import type { RootStackParamList } from '../navigation/types';
@@ -9,20 +11,21 @@ import { warna } from '../theme';
 type Props = NativeStackScreenProps<RootStackParamList, 'MenuUtama'>;
 
 export default function MenuUtamaScreen({ navigation }: Props) {
-  const konfirmasiKeluar = useCallback(() => {
-    Alert.alert(
-      'Keluar Aplikasi',
-      'Terima kasih sudah belajar tata surya hari ini. Yakin mau keluar?',
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Ya, Keluar',
-          style: 'destructive',
-          onPress: () => BackHandler.exitApp(),
+  const [tanyaKeluar, setTanyaKeluar] = useState(false);
+
+  // Tombol back perangkat di menu utama memunculkan popup yang sama.
+  useFocusEffect(
+    useCallback(() => {
+      const langganan = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          setTanyaKeluar(true);
+          return true;
         },
-      ],
-    );
-  }, []);
+      );
+      return () => langganan.remove();
+    }, []),
+  );
 
   return (
     <Layar>
@@ -38,11 +41,21 @@ export default function MenuUtamaScreen({ navigation }: Props) {
             judul="Flashcard"
             onPress={() => navigation.navigate('Flashcard')}
           />
-          <Tombol judul="Keluar" varian="bahaya" onPress={konfirmasiKeluar} />
+          <Tombol
+            judul="Keluar"
+            varian="bahaya"
+            onPress={() => setTanyaKeluar(true)}
+          />
         </View>
       </View>
 
       <Text style={styles.hiasanBawah}>🚀</Text>
+
+      <DialogKeluar
+        terlihat={tanyaKeluar}
+        onYa={() => BackHandler.exitApp()}
+        onTidak={() => setTanyaKeluar(false)}
+      />
     </Layar>
   );
 }

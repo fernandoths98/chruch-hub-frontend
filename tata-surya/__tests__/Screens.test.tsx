@@ -12,6 +12,13 @@ import MenuUtamaScreen from '../src/screens/MenuUtamaScreen';
 import { MATERI } from '../src/data/materi';
 import { FLASHCARDS } from '../src/data/flashcards';
 
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  // useFocusEffect butuh konteks navigator; di test cukup dijalankan sekali.
+  useFocusEffect: (efek: React.EffectCallback) =>
+    require('react').useEffect(efek, [efek]),
+}));
+
 const navigasi = {
   navigate: jest.fn(),
   goBack: jest.fn(),
@@ -24,6 +31,26 @@ function semuaTeks(pohon: ReactTestRenderer.ReactTestRenderer): string {
     .flat(Infinity)
     .filter(anak => typeof anak === 'string' || typeof anak === 'number')
     .join('');
+}
+
+function cariTombol(
+  pohon: ReactTestRenderer.ReactTestRenderer,
+  label: string,
+) {
+  const tombol = pohon.root
+    .findAll(
+      simpul =>
+        typeof simpul.type !== 'string' &&
+        simpul.props.accessibilityRole === 'button' &&
+        typeof simpul.props.onPress === 'function',
+    )
+    .find(simpul =>
+      simpul.findAllByType(Text).some(teks => teks.props.children === label),
+    );
+  if (!tombol) {
+    throw new Error('Tombol tidak ditemukan: ' + label);
+  }
+  return tombol;
 }
 
 async function render(elemen: React.ReactElement) {
@@ -42,6 +69,35 @@ test('menu utama menampilkan tiga tombol sesuai rancangan', async () => {
   expect(teks).toContain('Belajar');
   expect(teks).toContain('Flashcard');
   expect(teks).toContain('Keluar');
+});
+
+test('tombol keluar memunculkan popup konfirmasi', async () => {
+  const pohon = await render(
+    <MenuUtamaScreen navigation={navigasi} route={{} as any} />,
+  );
+  expect(semuaTeks(pohon)).not.toContain('ingin keluar?');
+
+  await ReactTestRenderer.act(() => {
+    cariTombol(pohon, 'Keluar').props.onPress();
+  });
+
+  const teks = semuaTeks(pohon);
+  expect(teks).toContain('Apakah anda\ningin keluar?');
+  expect(teks).toContain('Ya');
+  expect(teks).toContain('Tidak');
+});
+
+test('tombol Tidak pada popup menutup kembali popupnya', async () => {
+  const pohon = await render(
+    <MenuUtamaScreen navigation={navigasi} route={{} as any} />,
+  );
+  await ReactTestRenderer.act(() => {
+    cariTombol(pohon, 'Keluar').props.onPress();
+  });
+  await ReactTestRenderer.act(() => {
+    cariTombol(pohon, 'Tidak').props.onPress();
+  });
+  expect(semuaTeks(pohon)).not.toContain('ingin keluar?');
 });
 
 test('menu belajar menampilkan seluruh materi dari dokumen', async () => {
