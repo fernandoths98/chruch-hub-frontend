@@ -1,33 +1,58 @@
 # Sistem Tata Surya ku
 
-Aplikasi belajar tata surya sederhana untuk anak, dibuat sebagai satu berkas HTML
-mandiri (offline, tanpa server, tanpa dependensi).
+Aplikasi mobile belajar tata surya sederhana, dibuat dengan **React Native 0.87**
+(bare workflow, TypeScript). Semua screen dibungkus `SafeAreaView` dari
+`react-native-safe-area-context`.
 
-## Cara menjalankan
+## Menjalankan
 
-Buka `index.html` dengan browser apa pun (HP atau komputer). Tidak perlu install
-apa-apa dan tidak perlu koneksi internet — gambar latar sudah tertanam di dalam
-berkas, sehingga `index.html` bisa langsung dikirim/disalin ke HP dan dibuka.
+```bash
+npm install
+
+# Android
+npm run android
+
+# iOS (macOS)
+cd ios && pod install && cd ..
+npm run ios
+```
+
+Perintah bantu lain:
+
+```bash
+npm run start      # Metro bundler
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm test           # Jest
+```
 
 ## Isi aplikasi
 
-- **Menu Utama** — tombol `Belajar`, `Flashcard`, dan `Keluar`.
-- **Belajar** — daftar 13 materi: Tata Surya, Matahari, Merkurius, Venus, Bumi,
-  Mars, Jupiter, Saturnus, Uranus, Neptunus, Bulan, Galaksi, dan Asteroid.
-  Setiap materi menampilkan ringkasan fakta penting lalu penjelasan lengkapnya.
-- **Flashcard** — 16 kartu tanya-jawab. Ketuk kartu untuk membalik, lalu geser
-  dengan tombol `Sebelumnya` / `Berikutnya`, atau `Acak Kartu` untuk mengacak urutan.
-- **Keluar** — konfirmasi sebelum menutup aplikasi.
+| Screen | Isi |
+| --- | --- |
+| `MenuUtamaScreen` | Judul aplikasi dan tombol **Belajar**, **Flashcard**, **Keluar** (konfirmasi lewat `Alert`, lalu `BackHandler.exitApp()`). |
+| `BelajarScreen` | Daftar 13 materi: Tata Surya, Matahari, Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus, Bulan, Galaksi, Asteroid. |
+| `DetailMateriScreen` | Ringkasan fakta penting dan penjelasan lengkap tiap materi. |
+| `FlashcardScreen` | 16 kartu tanya-jawab dengan animasi balik (`Animated` + `rotateY`), tombol Sebelumnya/Berikutnya, dan Acak Kartu. |
+
+Navigasi memakai `@react-navigation/native-stack` dengan header bawaan
+dimatikan, karena tiap screen memakai header sendiri di atas latar luar angkasa.
 
 ## Struktur
 
-Seluruh aplikasi ada di `index.html`:
+```
+src/
+  assets/bg.jpg              latar luar angkasa
+  components/Layar.tsx       bingkai screen: latar + SafeAreaView
+  components/Tombol.tsx      tombol kuning/merah/tipis
+  data/materi.ts             materi belajar (13 topik)
+  data/flashcards.ts         soal flashcard (16 kartu)
+  navigation/types.ts        tipe parameter stack
+  screens/                   keempat screen aplikasi
+  theme.ts                   warna dan jarak
+```
 
-- `MATERI` — data materi belajar (nama, ikon, poin fakta, dan paragraf isi).
-- `KARTU_ASLI` — data flashcard (pertanyaan dan jawaban).
-- Fungsi tampilan: `tampil()`, `bukaBelajar()`, `bukaDetail()`, `bukaFlashcard()`.
-
-Untuk menambah materi baru, cukup tambahkan satu objek ke dalam array `MATERI`;
+Menambah materi baru cukup dengan menambahkan satu objek ke array `MATERI`;
 daftar tombol pada menu Belajar dibuat otomatis dari array tersebut.
 
 Sumber materi: dokumen *Tata surya*.

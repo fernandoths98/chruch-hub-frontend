@@ -1,0 +1,87 @@
+/**
+ * @format
+ */
+
+import React from 'react';
+import ReactTestRenderer from 'react-test-renderer';
+import { Text } from 'react-native';
+import BelajarScreen from '../src/screens/BelajarScreen';
+import DetailMateriScreen from '../src/screens/DetailMateriScreen';
+import FlashcardScreen from '../src/screens/FlashcardScreen';
+import MenuUtamaScreen from '../src/screens/MenuUtamaScreen';
+import { MATERI } from '../src/data/materi';
+import { FLASHCARDS } from '../src/data/flashcards';
+
+const navigasi = {
+  navigate: jest.fn(),
+  goBack: jest.fn(),
+} as any;
+
+function semuaTeks(pohon: ReactTestRenderer.ReactTestRenderer): string {
+  return pohon.root
+    .findAllByType(Text)
+    .map(simpul => simpul.props.children)
+    .flat(Infinity)
+    .filter(anak => typeof anak === 'string' || typeof anak === 'number')
+    .join('');
+}
+
+async function render(elemen: React.ReactElement) {
+  let pohon!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(() => {
+    pohon = ReactTestRenderer.create(elemen);
+  });
+  return pohon;
+}
+
+test('menu utama menampilkan tiga tombol sesuai rancangan', async () => {
+  const pohon = await render(
+    <MenuUtamaScreen navigation={navigasi} route={{} as any} />,
+  );
+  const teks = semuaTeks(pohon);
+  expect(teks).toContain('Belajar');
+  expect(teks).toContain('Flashcard');
+  expect(teks).toContain('Keluar');
+});
+
+test('menu belajar menampilkan seluruh materi dari dokumen', async () => {
+  const pohon = await render(
+    <BelajarScreen navigation={navigasi} route={{} as any} />,
+  );
+  const teks = semuaTeks(pohon);
+  ['Tata Surya', 'Matahari', 'Merkurius', 'Venus', 'Bumi'].forEach(nama => {
+    expect(teks).toContain(nama);
+  });
+  expect(MATERI).toHaveLength(13);
+});
+
+test('detail materi menampilkan fakta dan isi materi', async () => {
+  const pohon = await render(
+    <DetailMateriScreen
+      navigation={navigasi}
+      route={{ params: { id: 'saturnus' } } as any}
+    />,
+  );
+  const teks = semuaTeks(pohon);
+  expect(teks).toContain('Saturnus');
+  expect(teks).toContain('Punya sistem cincin paling megah');
+  expect(teks).toContain('planet keenam dari Matahari');
+});
+
+test('flashcard menampilkan kartu pertama beserta jawabannya', async () => {
+  const pohon = await render(
+    <FlashcardScreen navigation={navigasi} route={{} as any} />,
+  );
+  const teks = semuaTeks(pohon);
+  expect(teks).toContain('Kartu 1 dari ' + FLASHCARDS.length);
+  expect(teks).toContain('Apa pusat dari Tata Surya?');
+  expect(teks).toContain('Matahari.');
+});
+
+test('setiap materi punya ikon, fakta, dan isi', () => {
+  MATERI.forEach(materi => {
+    expect(materi.ikon.length).toBeGreaterThan(0);
+    expect(materi.fakta.length).toBeGreaterThan(0);
+    expect(materi.isi.length).toBeGreaterThan(0);
+  });
+});
