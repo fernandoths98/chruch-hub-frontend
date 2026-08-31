@@ -1,5 +1,12 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Layar from '../components/Layar';
 import { MATERI } from '../data/materi';
@@ -42,6 +49,15 @@ export default function DetailMateriScreen({ route, navigation }: Props) {
           {materi.ikon} {materi.nama}
         </Text>
         <Text style={styles.label}>MATERI BELAJAR</Text>
+
+        {materi.gambar ? (
+          <Image
+            source={materi.gambar}
+            style={styles.gambar}
+            resizeMode="contain"
+            accessibilityLabel={'Gambar ' + materi.nama}
+          />
+        ) : null}
 
         {materi.fakta.map(fakta => (
           <View key={fakta} style={styles.fakta}>
@@ -115,6 +131,15 @@ const styles = StyleSheet.create({
     opacity: 0.65,
     marginTop: 4,
     marginBottom: 12,
+  },
+  gambar: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: 12,
+    backgroundColor: '#050d1f',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    marginBottom: 14,
   },
   fakta: {
     backgroundColor: 'rgba(255,255,255,0.08)',

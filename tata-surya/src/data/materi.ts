@@ -1,3 +1,5 @@
+import type { ImageSourcePropType } from 'react-native';
+
 /**
  * Data materi belajar, diambil dari dokumen "Tata surya".
  */
@@ -6,6 +8,8 @@ export type Materi = {
   id: string;
   nama: string;
   ikon: string;
+  /** Gambar yang tampil di atas penjelasan. Belum semua materi punya gambar. */
+  gambar?: ImageSourcePropType;
   fakta: string[];
   isi: string[];
 };
@@ -15,6 +19,7 @@ export const MATERI: Materi[] = [
     id: 'tata-surya',
     nama: 'Tata Surya',
     ikon: '🌌',
+    gambar: require('../assets/materi/tata-surya.jpg'),
     fakta: [
       'Pusat tata surya: Matahari',
       'Jumlah planet: 8 planet',
@@ -30,6 +35,7 @@ export const MATERI: Materi[] = [
     id: 'matahari',
     nama: 'Matahari',
     ikon: '☀️',
+    gambar: require('../assets/materi/matahari.jpg'),
     fakta: [
       'Diameter: ± 1,4 juta km',
       'Suhu permukaan: ± 5.500 °C',
@@ -45,6 +51,7 @@ export const MATERI: Materi[] = [
     id: 'merkurius',
     nama: 'Merkurius',
     ikon: '🪨',
+    gambar: require('../assets/materi/merkurius.jpg'),
     fakta: [
       'Planet terkecil dan terdekat dari Matahari',
       'Kala revolusi: 87,79 hari',
@@ -60,6 +67,7 @@ export const MATERI: Materi[] = [
     id: 'venus',
     nama: 'Venus',
     ikon: '🌟',
+    gambar: require('../assets/materi/venus.jpg'),
     fakta: [
       'Kala revolusi: 224,7 hari Bumi',
       'Dijuluki "bintang kejora"',
@@ -75,6 +83,7 @@ export const MATERI: Materi[] = [
     id: 'bumi',
     nama: 'Bumi',
     ikon: '🌍',
+    gambar: require('../assets/materi/bumi.jpg'),
     fakta: [
       'Planet ketiga dari Matahari',
       'Dijuluki "Planet Biru"',
@@ -165,6 +174,7 @@ export const MATERI: Materi[] = [
     id: 'bulan',
     nama: 'Bulan',
     ikon: '🌕',
+    gambar: require('../assets/materi/bulan.jpg'),
     fakta: [
       'Satu-satunya satelit alami Bumi',
       'Kala revolusi dan rotasi: ± 27,3 hari',
@@ -180,6 +190,7 @@ export const MATERI: Materi[] = [
     id: 'galaksi',
     nama: 'Galaksi',
     ikon: '🌌',
+    gambar: require('../assets/materi/galaksi.jpg'),
     fakta: [
       'Tata Surya berada di Galaksi Bima Sakti',
       '4 bentuk: spiral, spiral berpalang, elips, tak beraturan',
@@ -195,6 +206,7 @@ export const MATERI: Materi[] = [
     id: 'asteroid',
     nama: 'Asteroid',
     ikon: '☄️',
+    gambar: require('../assets/materi/asteroid.jpg'),
     fakta: [
       'Sebagian besar ada di antara Mars dan Jupiter',
       'Vesta: asteroid terbesar (± 530 km)',

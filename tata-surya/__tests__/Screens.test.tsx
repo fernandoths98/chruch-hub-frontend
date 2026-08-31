@@ -4,7 +4,7 @@
 
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { Text } from 'react-native';
+import { Image, Text } from 'react-native';
 import BelajarScreen from '../src/screens/BelajarScreen';
 import DetailMateriScreen from '../src/screens/DetailMateriScreen';
 import FlashcardScreen from '../src/screens/FlashcardScreen';
@@ -134,10 +134,54 @@ test('flashcard menampilkan kartu pertama beserta jawabannya', async () => {
   expect(teks).toContain('Matahari.');
 });
 
+test('detail materi menampilkan gambar di atas penjelasan', async () => {
+  const pohon = await render(
+    <DetailMateriScreen
+      navigation={navigasi}
+      route={{ params: { id: 'bumi' } } as any}
+    />,
+  );
+  // Layar juga memakai satu Image untuk latar, jadi hitung yang berlabel saja.
+  const gambar = pohon.root
+    .findAllByType(Image)
+    .filter(simpul => simpul.props.accessibilityLabel);
+  expect(gambar).toHaveLength(1);
+  expect(gambar[0].props.accessibilityLabel).toBe('Gambar Bumi');
+});
+
+test('materi tanpa gambar tetap bisa dibuka', async () => {
+  const pohon = await render(
+    <DetailMateriScreen
+      navigation={navigasi}
+      route={{ params: { id: 'mars' } } as any}
+    />,
+  );
+  expect(
+    pohon.root
+      .findAllByType(Image)
+      .filter(simpul => simpul.props.accessibilityLabel),
+  ).toHaveLength(0);
+  expect(semuaTeks(pohon)).toContain('planet merah');
+});
+
 test('setiap materi punya ikon, fakta, dan isi', () => {
   MATERI.forEach(materi => {
     expect(materi.ikon.length).toBeGreaterThan(0);
     expect(materi.fakta.length).toBeGreaterThan(0);
     expect(materi.isi.length).toBeGreaterThan(0);
   });
+});
+
+test('gambar materi terpasang untuk topik yang sudah punya gambar', () => {
+  const berGambar = MATERI.filter(materi => materi.gambar).map(m => m.id);
+  expect(berGambar).toEqual([
+    'tata-surya',
+    'matahari',
+    'merkurius',
+    'venus',
+    'bumi',
+    'bulan',
+    'galaksi',
+    'asteroid',
+  ]);
 });

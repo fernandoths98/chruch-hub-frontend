@@ -32,7 +32,7 @@ npm test           # Jest
 | --- | --- |
 | `MenuUtamaScreen` | Judul aplikasi dan tombol **Belajar**, **Flashcard**, **Keluar**. Tombol Keluar (dan tombol back perangkat) memunculkan popup `DialogKeluar`; pilihan **Ya** memanggil `BackHandler.exitApp()`. |
 | `BelajarScreen` | Daftar 13 materi: Tata Surya, Matahari, Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus, Bulan, Galaksi, Asteroid. |
-| `DetailMateriScreen` | Ringkasan fakta penting dan penjelasan lengkap tiap materi. |
+| `DetailMateriScreen` | Gambar materi, ringkasan fakta penting, lalu penjelasan lengkap. |
 | `FlashcardScreen` | 16 kartu tanya-jawab dengan animasi balik (`Animated` + `rotateY`), tombol Sebelumnya/Berikutnya, dan Acak Kartu. |
 
 Navigasi memakai `@react-navigation/native-stack` dengan header bawaan
@@ -43,6 +43,7 @@ dimatikan, karena tiap screen memakai header sendiri di atas latar luar angkasa.
 ```
 src/
   assets/bg.jpg              latar luar angkasa
+  assets/materi/             gambar tiap materi (tampil di atas penjelasan)
   components/Layar.tsx       bingkai screen: latar + SafeAreaView
   components/Tombol.tsx      tombol kuning/merah/tipis
   components/DialogKeluar.tsx  popup konfirmasi keluar (Ya / Tidak)
@@ -55,6 +56,25 @@ src/
 
 Menambah materi baru cukup dengan menambahkan satu objek ke array `MATERI`;
 daftar tombol pada menu Belajar dibuat otomatis dari array tersebut.
+
+## Gambar materi
+
+Gambar tiap topik disimpan di `src/assets/materi/<id-materi>.jpg` dan
+dihubungkan lewat properti `gambar` pada array `MATERI`:
+
+```ts
+{
+  id: 'bumi',
+  nama: 'Bumi',
+  gambar: require('../assets/materi/bumi.jpg'),
+  ...
+}
+```
+
+Properti `gambar` bersifat opsional — materi yang belum punya gambar tetap
+tampil normal, hanya tanpa gambar. Saat ini gambar tersedia untuk: Tata Surya,
+Matahari, Merkurius, Venus, Bumi, Bulan, Galaksi, dan Asteroid. Belum ada
+gambar untuk Mars, Jupiter, Saturnus, Uranus, dan Neptunus.
 
 ## Ikon aplikasi
 
