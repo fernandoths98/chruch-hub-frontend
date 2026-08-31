@@ -4,6 +4,10 @@ Aplikasi mobile belajar tata surya sederhana, dibuat dengan **React Native 0.87*
 (bare workflow, TypeScript). Semua screen dibungkus `SafeAreaView` dari
 `react-native-safe-area-context`.
 
+Panduan lengkap khusus Android (termasuk cara menjalankan lewat Android Studio
+dan membuat APK release) tersedia di
+[`docs/Panduan-Penggunaan-Android.pdf`](docs/Panduan-Penggunaan-Android.pdf).
+
 ## Menjalankan
 
 ```bash
